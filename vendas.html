@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendas - SMARTCONFIG</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+    <div class="page-wrapper">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="container navbar-content">
+                <a href="dashboard.html" class="navbar-brand">
+                    <img src="assets/logo.png" alt="SMARTCONFIG" class="navbar-logo">
+                    <span class="navbar-title">SMARTCONFIG</span>
+                </a>
+
+                <div class="navbar-menu">
+                    <a href="dashboard.html" class="nav-link">Dashboard</a>
+                    <a href="vendas.html" class="nav-link active">Vendas</a>
+                    <a href="clientes.html" class="nav-link">Clientes</a>
+                    <button class="btn btn-secondary btn-sm" data-logout>Sair</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+                <div class="page-header flex-between">
+                    <div>
+                        <h1 class="page-title">Gerenciar Vendas</h1>
+                        <p class="page-subtitle">Registre e acompanhe todas as vendas</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openSaleModal()">
+                        ➕ Nova Venda
+                    </button>
+                </div>
+
+                <!-- Filters -->
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="filterClient" class="form-label">Buscar Cliente</label>
+                                <input type="text" id="filterClient" class="form-input" placeholder="Nome do cliente..."
+                                    oninput="filterSales()">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="filterProduct" class="form-label">Buscar Produto</label>
+                                <input type="text" id="filterProduct" class="form-input"
+                                    placeholder="Nome do produto..." oninput="filterSales()">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="filterPayment" class="form-label">Forma de Pagamento</label>
+                                <select id="filterPayment" class="form-select" onchange="filterSales()">
+                                    <option value="">Todas</option>
+                                    <option value="A VISTA">A VISTA</option>
+                                    <option value="PARCELADO">PARCELADO</option>
+                                    <option value="ENTRADA">ENTRADA</option>
+                                    <option value="CONSOLE">CONSOLE</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">&nbsp;</label>
+                                <button class="btn btn-secondary" onclick="clearFilters()" style="width: 100%;">
+                                    🔄 Limpar Filtros
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sales Table -->
+                <div class="card">
+                    <div class="card-header flex-between">
+                        <div>
+                            <h2 class="card-title">Lista de Vendas</h2>
+                            <p class="card-subtitle">Total: <span id="salesCount">0</span> vendas</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="exportSalesTable()">
+                            📥 Exportar
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Cliente</th>
+                                        <th>Produto</th>
+                                        <th>Custo</th>
+                                        <th>Venda</th>
+                                        <th>Lucro</th>
+                                        <th>Pagamento</th>
+                                        <th>Saldo Devedor</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="salesTableBody">
+                                    <tr>
+                                        <td colspan="9" style="text-align: center; color: var(--color-text-muted);">
+                                            Nenhuma venda registrada
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Sale Modal -->
+    <div id="saleModal" class="modal-overlay">
+        <div class="modal" style="max-width: 900px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="saleModalTitle">Nova Venda</h3>
+                <button class="modal-close" onclick="closeSaleModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="saleForm">
+                    <input type="hidden" id="saleId">
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="saleDate" class="form-label required">Data da Venda</label>
+                            <input type="date" id="saleDate" class="form-input" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="clientName" class="form-label required">Nome do Cliente</label>
+                            <input type="text" id="clientName" class="form-input" placeholder="Nome completo" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="product" class="form-label required">Produto Vendido</label>
+                        <input type="text" id="product" class="form-input" placeholder="Ex: PC GAMER #1, NOTEBOOK, etc."
+                            required>
+                    </div>
+
+                    <hr style="border: none; border-top: 1px solid var(--color-border); margin: 1.5rem 0;">
+
+                    <h4 style="margin-bottom: 1rem; color: var(--color-text-primary);">Componentes do PC</h4>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="motherboard" class="form-label">Placa Mãe</label>
+                            <input type="text" id="motherboard" class="form-input" placeholder="Modelo da placa mãe">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="processor" class="form-label">Processador</label>
+                            <input type="text" id="processor" class="form-input" placeholder="Modelo do processador">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="ram" class="form-label">RAM</label>
+                            <input type="text" id="ram" class="form-input" placeholder="Modelo e capacidade">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="psu" class="form-label">Fonte</label>
+                            <input type="text" id="psu" class="form-input" placeholder="Modelo da fonte">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="gpu" class="form-label">Placa de Vídeo</label>
+                            <input type="text" id="gpu" class="form-input" placeholder="Modelo da placa de vídeo">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="case" class="form-label">Gabinete</label>
+                            <input type="text" id="case" class="form-input" placeholder="Modelo do gabinete">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group" style="flex: 2;">
+                            <label class="form-label">SSD</label>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <label
+                                    style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; white-space: nowrap;">
+                                    <input type="checkbox" id="hasSSD" style="width: auto;">
+                                    <span>Tem SSD</span>
+                                </label>
+                                <input type="text" id="ssd" class="form-input" placeholder="Modelo do SSD" disabled>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="flex: 2;">
+                            <label class="form-label">HD</label>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <label
+                                    style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; white-space: nowrap;">
+                                    <input type="checkbox" id="hasHD" style="width: auto;">
+                                    <span>Tem HD</span>
+                                </label>
+                                <input type="text" id="hd" class="form-input" placeholder="Modelo do HD" disabled>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fan" class="form-label">Fan</label>
+                            <input type="text" id="fan" class="form-input" placeholder="Modelo do fan">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fanQty" class="form-label">Quantidade de Fans</label>
+                            <input type="number" id="fanQty" class="form-input" placeholder="0" min="0" value="0">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="others" class="form-label">Outros Componentes</label>
+                        <input type="text" id="others" class="form-input"
+                            placeholder="Outros componentes ou observações">
+                    </div>
+
+                    <hr style="border: none; border-top: 1px solid var(--color-border); margin: 1.5rem 0;">
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="cost" class="form-label required">Custo do Produto (R$)</label>
+                            <input type="number" id="cost" class="form-input" placeholder="0.00" step="0.01" min="0"
+                                oninput="calculateSaleProfit()" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="salePrice" class="form-label required">Preço de Venda (R$)</label>
+                            <input type="number" id="salePrice" class="form-input" placeholder="0.00" step="0.01"
+                                min="0" oninput="calculateSaleProfit()" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Lucro</label>
+                        <div
+                            style="padding: 0.75rem; background: var(--color-bg-tertiary); border-radius: var(--radius-md); border: 1px solid var(--color-border);">
+                            <strong id="profitDisplay" style="font-size: 1.25rem; color: var(--color-accent-green);">R$
+                                0,00</strong>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="paymentMethod" class="form-label required">Forma de Pagamento</label>
+                            <select id="paymentMethod" class="form-select" required>
+                                <option value="">Selecione...</option>
+                                <option value="A VISTA">A VISTA</option>
+                                <option value="PARCELADO DE BOCA">PARCELADO DE BOCA</option>
+                                <option value="PARCELADO CARTÃO">PARCELADO CARTÃO</option>
+                                <option value="ENTRADA + PARCELAMENTO DE BOCA">ENTRADA + PARCELAMENTO DE BOCA</option>
+                                <option value="ENTRADA + PARCELAMENTO CARTÃO">ENTRADA + PARCELAMENTO CARTÃO</option>
+                                <option value="CONSOLE + PARCELAMENTO DE BOCA">CONSOLE + PARCELAMENTO DE BOCA</option>
+                                <option value="VALOR MERCADO PAGO">VALOR MERCADO PAGO</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="outstandingBalance" class="form-label">Saldo Devedor (R$)</label>
+                            <input type="number" id="outstandingBalance" class="form-input" placeholder="0.00"
+                                step="0.01" min="0" value="0">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeSaleModal()">Cancelar</button>
+                <button class="btn btn-success" onclick="generateWarrantyPDF()" type="button">📄 Gerar Termo de
+                    Garantia</button>
+                <button class="btn btn-primary" onclick="saveSaleForm()">Salvar Venda</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/vendas.js"></script>
+    <script>
+        // Handle SSD/HD checkbox toggles
+        document.getElementById('hasSSD')?.addEventListener('change', function () {
+            document.getElementById('ssd').disabled = !this.checked;
+            if (!this.checked) document.getElementById('ssd').value = '';
+        });
+
+        document.getElementById('hasHD')?.addEventListener('change', function () {
+            document.getElementById('hd').disabled = !this.checked;
+            if (!this.checked) document.getElementById('hd').value = '';
+        });
+    </script>
+</body>
+
+</html>

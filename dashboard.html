@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SMARTCONFIG</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div class="page-wrapper">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="container navbar-content">
+                <a href="dashboard.html" class="navbar-brand">
+                    <img src="assets/logo.png" alt="SMARTCONFIG" class="navbar-logo">
+                    <span class="navbar-title">SMARTCONFIG</span>
+                </a>
+
+                <div class="navbar-menu">
+                    <a href="dashboard.html" class="nav-link active">Dashboard</a>
+                    <a href="vendas.html" class="nav-link">Vendas</a>
+                    <a href="clientes.html" class="nav-link">Clientes</a>
+                    <button class="btn btn-secondary btn-sm" data-logout>Sair</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+                <div class="page-header">
+                    <h1 class="page-title">Dashboard Financeiro</h1>
+                    <p class="page-subtitle">Visão geral do desempenho de vendas</p>
+                </div>
+
+                <!-- Top 3 Main Stats -->
+                <div
+                    style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-lg); margin-bottom: var(--spacing-lg);">
+                    <div class="stat-card stat-sales" style="padding: var(--spacing-2xl);">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-label">Valor em Vendas</div>
+                                <div class="stat-value" id="statTotalSales" style="font-size: 2.5rem;">R$ 0,00</div>
+                            </div>
+                            <div class="stat-icon" style="font-size: 2rem;">💰</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-cost" style="padding: var(--spacing-2xl);">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-label">Custo Total</div>
+                                <div class="stat-value" id="statTotalCost" style="font-size: 2.5rem;">R$ 0,00</div>
+                            </div>
+                            <div class="stat-icon" style="font-size: 2rem;">📊</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-profit" style="padding: var(--spacing-2xl);">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-label">Lucro Total</div>
+                                <div class="stat-value" id="statTotalProfit" style="font-size: 2.5rem;">R$ 0,00</div>
+                            </div>
+                            <div class="stat-icon" style="font-size: 2rem;">📈</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom 5 Stats -->
+                <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--spacing-lg);">
+                    <div class="stat-card stat-count">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-label">Quantidade de Vendas</div>
+                                <div class="stat-value" id="statSalesCount">0</div>
+                            </div>
+                            <div class="stat-icon">🛒</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-sales">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-label">Ticket Médio</div>
+                                <div class="stat-value" id="statAvgTicket">R$ 0,00</div>
+                            </div>
+                            <div class="stat-icon">💳</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-cost">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-label">Gasto em Mídias</div>
+                                <div class="stat-value" id="statMediaExpenses">R$ 0,00</div>
+                            </div>
+                            <div class="stat-icon">📱</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-profit">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-label">A Receber</div>
+                                <div class="stat-value" id="statOutstanding">R$ 0,00</div>
+                            </div>
+                            <div class="stat-icon">⏳</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-count">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-label">Margem de Lucro</div>
+                                <div class="stat-value" id="statProfitMargin">0%</div>
+                            </div>
+                            <div class="stat-icon">📊</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h2 class="card-title">Ações Rápidas</h2>
+                    </div>
+                    <div class="card-body">
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <a href="vendas.html" class="btn btn-primary">
+                                ➕ Nova Venda
+                            </a>
+                            <a href="clientes.html" class="btn btn-secondary">
+                                👤 Novo Cliente
+                            </a>
+                            <button onclick="exportSalesData()" class="btn btn-secondary">
+                                📥 Exportar Vendas
+                            </button>
+                            <button onclick="openMediaExpensesModal()" class="btn btn-secondary">
+                                ⚙️ Configurar Gastos em Mídias
+                            </button>
+                            <button onclick="exportAllData()" class="btn btn-secondary">
+                                💾 Backup Completo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Sales -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h2 class="card-title">Vendas Recentes</h2>
+                        <p class="card-subtitle">Últimas 10 vendas registradas</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Cliente</th>
+                                        <th>Produto</th>
+                                        <th>Venda</th>
+                                        <th>Lucro</th>
+                                        <th>Pagamento</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentSalesTable">
+                                    <tr>
+                                        <td colspan="6" style="text-align: center; color: var(--color-text-muted);">
+                                            Nenhuma venda registrada
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Media Expenses Modal -->
+    <div id="mediaExpensesModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Configurar Gastos em Mídias</h3>
+                <button class="modal-close" onclick="closeMediaExpensesModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="mediaExpensesForm">
+                    <div class="form-group">
+                        <label for="mediaExpenses" class="form-label">Valor Gasto em Mídias</label>
+                        <input type="number" id="mediaExpenses" class="form-input" placeholder="0.00" step="0.01"
+                            min="0">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeMediaExpensesModal()">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveMediaExpenses()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+
+</html>
